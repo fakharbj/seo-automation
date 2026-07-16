@@ -1,0 +1,156 @@
+# SearchAtlas Competitive Research Notes (raw, evidence log)
+
+Session: 2026-07-16. Account: user's live SearchAtlas dashboard (dashboard.searchatlas.com), test project: limo.black.
+Method: read-only walkthrough in user's Chrome via Claude for Chrome. No deployments, no settings changes, no destructive actions.
+
+## Global shell (first load)
+- Top banner: "Agentic Marketing Summit is live July 21-24 | Save your FREE seat" (marketing push inside product).
+- Top bar: global search "Search for tools, keywords, domains...", "Atlas Agent (NEW)" button, Quotas dropdown, apps grid icon, notification bell, account menu.
+- Left rail (icon nav): Home, Coworker, AI SEO, Site Metrics, AI Visibility, Local, Content, Keywords, Reports, Authority, Smart Ads, Social.
+- Home has two modes: "Classic" and "Agent Hub" toggle. Agent Hub is default.
+- Agent Hub: "Hi, . What will we get done today?" (name missing — template bug: greeting renders "Hi, ." when first name empty) + Atlas Agent prompt box with suggested prompt "Identify pages losing traffic and why".
+- Recommended Playbooks cards: "Fix Critical On-Page SEO Issues" (AI), "Generate a Complete Backlink Strategy" (AUTHORITY), "Expand AI Search Topics & Questions" (AI VIS) + "Browse all playbooks".
+- Below: "Active Projects (1)" table with search, "AI Score" sort dropdown, "Starred first" dropdown.
+
+## Home — Agent Hub (dashboard.searchatlas.com/home)
+- Active Projects table row (praimy.com): star/favorite, integration icons, Refresh Data, "Site Audit →" button, kebab. Inline "PRIORITY" recommendation banner: "No new referring domains and 4.6K technical issues detected, authority opportunity exists ACTION: Build new referring domains using Authority Builder" + Launch Atlas Agent button. Recommendation quality = shallow template (metric + tool CTA), not evidence-linked.
+- Tiles per project: AI SCORE (empty state: "Get Started with AI... Create AI Project"), TRAFFIC (4, ↓3, "Value: $0"), KEYWORDS (180, ↑12, Top 3: 0), LOCAL (empty: "Create a project in AI first" — manage reviews/tasks w/ GBP), SMART ADS (0, 0x ROAS/$0), AI VISIBILITY (636 brand mentions ↑26%), REF. DOMAINS (292, New vs Lost +0/-0).
+- Observation: greeting "Hi, ." — name interpolation bug/empty-name state unhandled. Also "Welcome back," in Classic.
+- Pagination: "Total records: 1 | Showing 1-1", projects per page 5.
+
+## Home — Classic (dashboard.searchatlas.com/home-classic)
+- Search bar: "Enter a Domain, Page URL or Keyword..." + country selector (US) + Search → quick research entry.
+- Big OTTO banner: "Automate Your SEO with AI — Add our powerful SEO AI Agent to your site... Deploy thousands of optimizations and technical fixes with just a few clicks. Make instant changes to your website without ever leaving the dashboard." + "Add a Website".
+- OTTO websites table columns: WEBSITE | PIXEL | SEO | SCORE | FIXED ISSUES | HEALTHY PAGES | TIME SAVED | PAGES WITH ISSUES | LAST ANALYSIS | CONNECTED DATA.
+  - limo.black: Pixel "Installed (WP)" + "Scan" button; SEO: "Engaged"; SCORE: 0 (red dot); FIXED ISSUES: 0; HEALTHY PAGES: 0/100; TIME SAVED: "-"; PAGES WITH ISSUES: 100; LAST ANALYSIS: Jul 14, 2026.
+- Tabs above sites: "Websites (+ Create new) | Local SEO | Keyword List".
+- Site Explorer-style domain overview card (praimy.com): Domain Power 9 (DR: 16 / DA: 29 — shows third-party-style metrics), Backlinks 3.7K, Ref. domains 292, Org. Keywords 180 (sparkline), Org. Traffic 4, Site Health 90%, Tracked Kws (+ Add), AI Grader (Create Project).
+- Issue Troubleshooting → Site Audit cards: limo.black (crawled 23h ago; Site Health 864/1000; Crawled Pages 100/100), foreo.com (1y ago; 882/1000; 99/100), praimy.com (1y ago; GSC badge; 898/1000; 208/235). "+ Audit new site".
+- Growth Tracking: GSC Insights = empty state "You haven't connected a GSC account yet" + Connect your Google Account. Keyword Rank Tracker table: foreo.com (SV 5%, 72 kws, avg pos 9), mynuface.com (4%, 71, avg pos 5) + Create.
+- Chrome extension upsell toast (top-right): "Search Atlas SEO Chrome Extension... Install".
+
+## KEY ARCHITECTURE INSIGHT
+- SearchAtlas project model is FRAGMENTED: OTTO website ≠ Site Audit project ≠ Rank Tracker project ≠ Site Explorer domain ≠ Local SEO project ≠ AI Grader project ≠ GSC connection. Each module has its own "create project" and its own list. Home stitches them together loosely. Confusing empty-state chains ("Create a project in AI first").
+- Our platform: ONE project = one domain/brand with all capabilities attached + one permanent AI session. This is a core differentiator.
+
+## AI SEO (OTTO) module — /seo-automation-v3
+Left submenu: AI SEO V3 (All Sites, Overview, Crawl Monitoring, Knowledge Base, Installation Guide) + Site Audit (All Audits, Overview, Page Explorer, Content Velocity, Domain-level, Issues, Page Pruning, Site Lens, Email Alerts, Live Monitoring).
+- All Sites list: Active/Deep Frozen tabs ("Deep Frozen" = paused/archived sites), All Status filter, Newest First sort. Site row: pixel status ("Installed (WP)"), Scan button, SEO status "Engaged", scores: HEALTHY PAGES 0/100, GRADER 68/100, CONTENT 27/100, AUTHORITY 6/100, TECHNICALS 86/100, UX SIGNALS 46/100; "Last analysis: Jul 14, 2026 → Autopilot disabled. Click to edit."
+- Autopilot tooltip: "Autopilot will automatically use AI generation quota during the next recrawl to generate suggestions for different issues i.e. title tags, meta descriptions, headings length etc." → suggestion GENERATION consumes quota; autopilot = auto-generate on recrawl.
+
+### OTTO project dashboard (limo.black, UUID URL /seo-automation-v3/<uuid>?category=All)
+- Header: project name+favicon, WP icon, "AI SEO is Engaged" toggle + Scan, Brand Vault (edit), Connections (GA/GBP/WP icons), AI SEO Settings ("Autopilot disabled. Click to edit"), Domain Report ("Click to view"), export icon, kebab.
+- KPI band: AI Grader gauge 68/100; "Flawless pages 0/100"; "Issues fixed with AI 0/5.60K"; Holistic SEO Pillars bars (Content 27, Authority 6, Technicals 86, UX Signals 46); "Time saved with AI: –"; "AI ROI: $0" (they monetize the narrative: time saved + ROI counters).
+- "Tasks for this week" (15/22): checklist by issue type w/ counts: Page Title 0/89, Meta Description 0/89, Heading Optimizations 0/8, H1 Length 0/0, Internal Linking Suggestions 0/11, Twitter Title 0/9, Twitter Description 0/89, OG Description 0/85, OG Title 0/9. Circle=mark done?, chevron=jump to fix list. "View all".
+- Recommendations area: "Manual reprocess" button. Issue Categories sidebar: Content Strategy (Domain Knowledge Network, Topical Maps and Supplemental Content), Onpage Optimizations, Link Building, Indexing, Miscellaneous + upsell cards: Authority Building "Check now", Google Business Profile "Check now", Website Studio "Check now".
+
+### Domain Knowledge Network (DKN) = their business-context memory
+Fields (auto-generated, editable, "Generate Domain Knowledge Network" regenerate button): BUSINESS DESCRIPTION (long para), CENTRAL ENTITY ("Luxury Ground Transportation Services"), SOURCE CONTEXT (1-liner), TARGET AUDIENCE (long para), MONETIZATION (revenue-model analysis), CENTRAL SEARCH INTENT ("Book Luxury Transportation"). Tagline: "The more precise your data, the better the insights generated by the DKN!"
+- Assessment: good concept, but flat form; no versioning, no approval, no per-field provenance, no rules/constraints, no linkage to outputs.
+
+### Onpage Optimizations category (subGroup=page_title)
+- Issue types + counts (deployed/total): Title Tags 0/89, Meta Descriptions 0/89, Headings Length 0/88, Heading Optimizations 0/8, Image Alt Texts 0/187, Meta Keywords 0/89 (meta keywords in 2026!), Schema Markup 0/95, Missing Keywords (No issues found), Semantic Analysis and Knowledge Graph Optimization (none), Knowledge Based Trust and Factual Enhancement (none).
+- Panel header: per-category "AI Grader 90/100" bar; buttons: "Deploy all in Category" | "Roll back all" | "Sync to CMS" toggle (OFF by default → pixel-overlay changes, optional CMS write-back) | "Refine Prompt" | 👍👎 category feedback.
+- List controls: Search by Page URL; status chips All (89) / Deployed (0) / Not Deployed (89) / Deleted; "Bulk actions".
+- Per-URL card: [Deploy] toggle chip, URL link, trash (delete rec), eye (preview). Two-col diff: ORIGINAL (Length: N + current value) vs AI SUGGESTED FIX (Length: N + suggestion, ✏ edit, ⟳ regenerate).
+- Example: /airpot/ ORIGINAL "AIRPOT - Limo Black" (site has typo'd slug+title) → FIX "Airport Limo Service in Hillsborough Township, NJ | Limo Black" (62 chars).
+- DATA-QUALITY FLAW: crawler ingested a Cloudflare-style challenge page: ORIGINAL title "Robot Challenge Screen" for /Airports/hawthorne-municipal-airport-hawthorne-ca/ — no bot-detection or content-validation guard; suggestions can be generated off garbage input.
+- Many AI SUGGESTED FIX slots empty (Length: 0) — generation gated on quota/Autopilot; empty cells give no inline explanation/CTA.
+- "Refine Prompt" modal = "AI Instructions" per issue type: optional free-text ≤1000 chars + "Sync to all" (copy to all categories) + Cancel/Save. That's the ENTIRE rules system per category. No brand/legal layers, no org-level rules, no test/preview of prompt effect.
+- Preview modal: simulated browser tab + Google-SERP-style snippet (title/URL) toggling AI Suggested Fix vs Original; embedded live page render FAILED with "403 - Forbidden" (site blocks their proxy/iframe) — no fallback explanation. SERP-snippet preview = pattern to adopt; broken page render = weakness.
+
+## OTTO other panels
+- Link Building: Internal Linking Opportunities (target→source tree, editable anchor+source, "Add Source Page", "+ Add Target Page", per-target Deploy all/Undeploy all, Deployed: 0 of 1) — WEAKNESS: all suggestions used the SAME source page (john-wayne page) = poor source diversity, no site-graph reasoning shown. | WILDFIRE = cross-customer LINK EXCHANGE network ("AI filters out all spammy websites"; "To receive more backlinks, you need to add at least 2 outlinks first — 2:1 ratio required") → Google link-scheme risk; DO NOT replicate. | Canonical Link | Issues with Links (0/4.66K).
+- Indexing: Instant Indexing (GSC Instant Indexing + Bing IndexNow), Daily Indexation Quota bar, Sitemap Indexing (empty), Custom URL Based Indexing (columns AUTO INDEXING | URL | STATUS | INDEXNOW STATUS; "No data"), Dynamic Indexing.
+- Miscellaneous: Open Graph (0/94), Twitter Card (0/187), Missing Lang Attribute, Custom HTML Content (arbitrary HTML injection per page via pixel).
+- Schema Markup: Domain-Level Schema (Organization; SOURCE=SUGGESTED; Deploy + preview) + Page-Level Schemas (page-type classification e.g. "Service Page"; per-page schema list with SOURCE=FOUND vs SUGGESTED provenance — good pattern; deploy per schema; bulk actions).
+- AI SEO Settings modal (per site): AI Writing (Enforce branding: "Enabled in 0 categories"; Additional AI instructions ≤1000 chars) | AI Processing Schedule (Autopilot toggle, Disabled) | Crawl Parameters (User Agent: Searchatlas; Crawl Frequency: Weekly; Pages to Crawl: Top 100 slider; Crawl Speed 10 pages/sec; Respect robots.txt toggle; JS Rendering Enabled; URL Exclusion conditions [Beta] + Add condition). → Automation model = ONE binary Autopilot; no risk-tiered levels; no approval workflow.
+- AI SEO Installation modal: 4 methods — DNS Setup (Cloudflare Worker/edge), CMS Integration, Script Installation, WordPress Installation (RECOMMENDED); "Compare implementation benefits"; "Email my developer" button; live chat. AI SEO Engaged toggle + Scan inside modal too.
+- Crawl Monitoring (per project): pixel-based bot telemetry. KPIs: Total crawl requests, Avg response time, Total download size; Crawler distribution (by bot, incl. "Unverified Bots"); Historical crawl activity (Daily/Weekly/Monthly); Crawl analysis by bot: Site Indexation % (Crawled/Not), Crawl Purpose (Discovery/Refresh), By Device, Load Time Distribution ("No data" empty state), Crawl Frequency bars; Crawled pages table (PAGE URL | HITS | RESPONSE TIME | DOWNLOAD SIZE | LAST CRAWL) + tabs All Pages by Site Structure / Top Crawled / Recently Uncrawled. = log-file analysis without logs. Pattern to adopt (we can do similar via plugin/edge).
+- BUGS observed in app: "Open Brand Vault" button does nothing (3 attempts); "Domain Report — Click to view" does nothing; greeting "Hi, ." with empty name; persistent Autopilot tooltip blocks header until dismissed.
+
+## OTTO help-center map (157 articles) — competitor failure modes (evidence for our design)
+Categories: Getting Started; Pixel Installation & Detection; Deployment & Rendering Issues; Schema & Structured Data; Content Injection & Cleanup; Credits, Quotas & Site Management; Content Score, Audits & Diagnostics; CMS Sync & WordPress Plugin.
+- ARCHITECTURE FRAGILITY (JS-overlay/pixel model): pixel "Not Installed/Not Detected" across WP, Wix, GHL, Shopify, Duda, GTM, proprietary CMS; Cloudflare nameserver/Worker errors (Error 1027 rate limiting; www→non-www redirects bypass Worker headers); duplicate pixel installs (wrong project UUID); bot-protection blocks their detection crawler; React/Next.js/TanStack/Lovable SPAs override deployed changes; OTTO full-page cache serving BLANK pages (0-byte responses) on WordPress; OTTO Cache-Control header breaks WP forms/nonces (CDN serves stale nonces); OTTO corrupts inline JS using modern syntax (?? operator) breaking Slider Revolution.
+- HIDDEN CONTENT INJECTION: hidden NLP keyword modules injected per page (incl. homepage); hidden heading markup near </body>; hidden FAQ/background keyword content ("Black Hat SEO or Safe Optimization?" article defends it); injected "OTTO community backlinks" div containing partner links (dead links needing removal requests) — ties to WILDFIRE exchange. => policy-risk features; multiple cleanup guides exist because customers discover unwanted injected content.
+- SCHEMA VIA JS OVERLAY: not visible to Google Rich Results Test/static validators; doesn't sync to WP plugin fields; null-field errors ('offers': null); schemas stuck in Suggested/Not Deployed/Manual Review/PENDING loops; recurring schema deletion bug (deleted VacationRental schema reappears overnight); page-level schema Review button consumes AI credits.
+- DEPLOY/UNDEPLOY HAZARDS: "OTTO Un-Deploy Wipes SEO Plugin Meta Fields (Known Issue)" (RankMath/Yoast/AIOSEO data loss!); OTTO robots meta overrides Yoast per-page noindex (deployed noindex on blog page!); heading overrides require manual rollback guides; paginated archive pages skipped (canonical gaps); "Disable OTTO for Logged-in Users" broken by WP-313 bug.
+- STALENESS/FALSE POSITIVES: flags based on last WEEKLY crawl — fixed issues remain flagged until next weekly analysis (no on-demand revalidation); false "Multiple Meta Descriptions"/"Too Many External Links" flags; stale on-page data when site slow; Holistic pillar Authority scores outdated needing manual refresh.
+- QUOTA/BILLING FRICTION & LOCK-IN: OTTO Sites quota; deleting a project does NOT free quota slot; Deep Freeze = 14-day quota hold; "Deep Freeze keeps optimizations live after canceling subscription" (lock-in mechanic — site depends on their CDN pixel forever); Site Auditor projects consume OTTO quota ("Quota Exhausted"); AI suggestion credits top-ups; generation failures consume tokens (manual restore request); suggested fixes BLANK after recrawl unless generated manually/Autopilot.
+- OTHER FEATURES REVEALED: Vibe Coding in OTTO (DKN-based); Cloud Stacks campaigns (publish content to cloud properties; deletion/de-indexing requires support request — parasite-SEO-ish); HyperDrive credits; Press Release product w/ separate Knowledge Graph; OTTO Work Summary export ('Something went wrong' error article); bulk export fixes to Google Sheets/Rank Math; blog publishing to WP via plugin; AI-assisted installation; OTTO V2 deprecated → V3 only from Apr 28, 2026.
+
+## Site Audit module (per-project, /site-audit/<id>/...)
+- Project context header in sidebar: project switcher + "Site Health 864/1000" ring.
+- Email Alerts: MAX 5 active alerts; daily cadence only; email-only channel (no Slack/Teams/webhooks). Types: Issues Overview Report, First Site Audit Complete, Weekly site audit report, Individual alert per issue (per-issue-type recipient + notify toggles: H1 missing, H2 missing, Title missing, Schema missing...). Recipient chips per alert.
+- Issues dashboard: "Crawled 100 of 100 pages"; SEGMENTS: Entire Website (health 864) vs "Top 10% Important Pages" (876) — segment-level health; filters (Search by title, Severity, Category, Ignored); categories w/ severity chips (critical/warning/notice/passed) + %-affected bars: Page Headers, Schema, Content, Meta Description, Images, Links, OG Meta, Twitter Meta, Page URL, Uniqueness, Domain, Page Title, Robots...
+- Issue detail: "Pages affected: 96 (96% of segment)"; per-issue rows with HEALTH GAIN (+20/+13/+1 = score points recoverable), AFFECTED PAGES count+bar, per-issue mute (ignore), "How to Fix" guide, "Details" for passed checks, "Ignore all", "See all affected". Health Gain = quantified prioritization (score-based, not traffic-based).
+- Page Explorer: URL inventory table; per-column filters; columns PAGE, DEPTH, TYPE, IMPORTANCE (0-100 slider filter), PAGE HEALTH, HTTPS, STATUS, TITLE...; Manage Columns; GSC/GA integration button (per-audit Google binding modal: Location, GSC Property, GA4 Property); Share Audit (public share); Export. Onboarding tips "Site Auditor Tip x/7"; "View Page Insights" per page.
+- DATA QUALITY: "Robot Challenge" pages (bot-challenge interstitials, HTTP 202) rank as MOST IMPORTANT pages (importance 99-100) — importance model polluted by garbage crawl data.
+- Page Pruning requires GSC+GA connection (modal). GSC Performance section = separate "Connect Google Search Console" empty state: value bullets + "Connect GSC Account (Required)" + "Read-only access. We never modify your data." (good copy).
+
+## Site Metrics → Site Explorer (research on any domain)
+- Submenu: All Sites, Overview, AI Visibility, Keywords, Topical Dominance, Pages, Subdomains, Position Changes, Backlinks, Competitors, Google Ads, Facebook Ads + GSC Performance (All Sites, Overview, Keywords, Pages, Site Events, Site Structure).
+- All Sites: New project = domain + scope (Domain/subdomain/URL) + country + Analyze; "Add Sites in Bulk" = Pro feature; Saved Projects vs History tabs; table columns DOMAIN | AI-V (toggle) | DP | BS | BL | OK | OT | DR | DA | CONTENT | AUTHORITY | TECHNICALS | UX SIGNALS; Filters; Columns; View mode Table.
+- Domain Overview (praimy.com): Domain Metrics tiles: DOMAIN POWER 9 (with DR 16 / DA 29 shown!), BRAND SIGNAL 30, AI OVERVIEWS 0, URL PAGERANK 6, REF. DOMAIN 292, BACKLINKS 3.7K, TRUST FLOW 5 (CF: 36), SPAM SCORE 4 → they render the whole industry metric zoo incl. Ahrefs/Moz/Majestic-style metrics.
+- Search Type: Organic (Keywords 180 ↑12; Top 3: 1; Traffic 4 ↓3; Value $0) + Paid.
+- Brand Insights (LLM visibility INSIDE domain overview): narrative "Known when asked, not yet top-of-mind. AI speaks about you positively (49–69%) but doesn't raise you unprompted..." + per-platform table (Gemini, ChatGPT, Perplexity, Copilot, Google AI Mode) VISIBILITY ("Not surfacing") + SENTIMENT %.
+- Holistic SEO Pillars w/ per-pillar drilldown + "Run Audit" CTA for missing Technical pillar; SERP Features history chart; country distribution; multi-year keyword history charts.
+- UX issue: heavy page; blank white screen during scroll re-render; "Get weekly updates" toast for saved projects.
+
+## Keywords module
+- Submenu: Keyword Research, Keyword Magic, Rank Tracker, Keyword Gap. Landing: multi-keyword input (commas), Import from file, country, keyword lists + history, Create List; skeleton loaders.
+- Keyword overview (limo service miami): DIFFICULTY gauge "Easy 1" + plain-language explanation ("Websites with lower DR can likely rank"); AVG MONTHLY SEARCHES 1.6K w/ Desktop 1K / Mobile 637.5 split; TOPICAL SEARCH VOLUME 0 + TRAFFIC POTENTIAL 0 (data gaps); CPC $4, Paid clicks 38.75%, Advertisers 34; Historical volume chart (with missing months); Global volume; SERP Overview table (POS, URL, DR, DA, backlinks, ref domains, traffic) — STUCK IN SKELETON indefinitely; Export SERP; "Most Successful Advertisers" (ads timeline 2015→2025); Current Ads cards. NO SERP screenshots anywhere.
+- Rank Tracker: project per site (foreo.com 72 kws); KPIs Tracked/Top10/AvgPos; Historical Positions chart; POSITION BUCKETS: Highest Rank (1), Hyper Traffic (2-3), Traffic (4-10), Striking Distance (11-20), Developmental (21-50), Deep Traffic (51-100) w/ deltas; tabs Organic Desktop | Organic Mobile | Local Pack | Local Search; filters (Keyword, Location, Position, Volume, Movement, SERP Features, Watchlisted); movement summary (Up/Down/Unchanged/Not Ranking); columns incl. SEARCH INTENT chip, STARTING vs CURRENT position, HISTORICAL sparkbar, SERP FEATURES icons; Export/PDF/Share/Settings; per-keyword drawer: daily table (Date, Position, Est. Traffic, Volume, Visibility, SF count, ranking URL per date) + "Import CSV file" + View Keyword Report. Data gaps: tracking history has multi-month holes. Updated daily (~14h ago).
+- Keyword Gap: up to 5 sites, location, per-site scope, history of comparisons.
+
+## Content module
+- Submenu: Content Genius (New), Onpage Audit, Topical Maps, Content Planner, Scholar, Meta Generator, AI Content Templates, Content Rewriting.
+- Content Genius: "What are we writing today?" brief → SEO-optimized draft; options: language, Brand Vault binding, Optimized mode, content type (Blog post); "Write it yourself" / "Write an article" / "Rework existing article"; article table: CS score gauge, BRAND VAULT per article, STATUS dropdown (Not started/In progress/Needs review/Complete), CMS SYNC (WP), TARGET KEYWORDS, WORD COUNT; governance banner: "16 articles total; 7 in review vs 0 published — clear the review queue before generating more" + Launch Atlas Agent. Review-queue backpressure = good pattern; statuses manual, no enforced approval.
+- Topical Maps: seed keyword + pillar page → 100 ideas; categories checklist; Diagram (mind map w/ per-idea "+") vs Table; filters Search Intent/Keyword/Title/Questions only; "Add All Ideas to Map"; auto-save edit mode; Open Vault; Export; funnel columns TOPICS→IDEAS→CONTENT→PUBLISHED.
+- Content Planner: keyword + BrandVault + optional URL + country → keyword clusters (editorial calendar); result: 335 topics for "microcurrent facial"; embedded YouTube tutorials (LinkGraph brand); "Search Intent now available" banner.
+- Onpage Audit: per-page audit (≤3 keywords + URL + country); bulk audits; history table w/ CONT. SCORE + TECH. SCORE; inline failure state: "Failed — We're having trouble accessing your site right now. We'll try again soon. [Retry]"; "How to Whitelist our Crawler?" link.
+
+## AI Visibility module (/llm-visibility)
+- "Activate AI Visibility on any Site Explorer project" — activation is per Site Explorer project (another parallel project model). Module lists 0 projects despite Home tile showing praimy AI Visibility 636 mentions ↑26% — inconsistent wiring. LLM data also surfaces as "Brand Insights" inside Site Explorer overview (platform visibility + sentiment for Gemini/ChatGPT/Perplexity/Copilot/Google AI Mode).
+
+## Local (GBP Galactic)
+- Submenu: GBP Projects, Overview, Media Library | AI AUTOMATIONS: My Tasks, Posts, Reviews | LOCAL SEO TOOLS: Local SEO Heatmaps, Local Citations, Local SERPS | GBP INSIGHTS: GBP Audit, Ranking Factor Matrix.
+- GBP project card: map thumb, GBP Score 46, Average Rank 21.0 (Keywords: 1), Citation Accuracy, Rating 4.7, Reviews 14 (Unanswered: 14), Posts 32, Pending Tasks 6; filters by pending tasks/posts/reviews counts; Connect GBP Account.
+- Local SEO Heatmaps: add business by Name/Place ID/Place URL; import from GBP; grid config: shape (Circle), "3 layers (39 quota)", Drive Time 15 min OR radius (1 mile), Refresh Monthly, scan hour, timezone-aware schedule; "Projected next month consumption: 39 Quota Points" = COST TRANSPARENCY pattern; "Remove Water Pins"; per-keyword avg score + last-scan settings summary; Export.
+
+## Reports module (Report Builder)
+- Projects list: URL → +Create; Portfolio Summary w/ Portfolio Health Score ("Not enough data", 0 of 1 projects scored) + Trending Up/Stable/Trending Down buckets; Refresh data; Download CSV; "Automated email reports".
+- Report row: LOCATION, DATE RANGE, CONNECTED DATA "2/11" (reports feed on up to 11 data sources), EMAIL REPORTS, View (Classic) vs View (V2) — two report engines coexist.
+- Report V2: left nav Executive Summary | Full Report; sections: AI Insights, Next Steps, Recommended Actions (all AI-generated; currently "No data available"/"No steps available" — weak empty states, no connect-data CTA); top bar: Hide Empty Sections, Configure Report, Create Presentation, Download, Share, date range; Refresh Summary; AI Settings; Edit layout.
+
+## Agent layer: Atlas Agent + Coworker + Playbooks
+- Coworker = agent embedded in Slack (Connect Slack; Teams "coming soon"): "Hand off tasks & briefs, Run scheduled jobs, Get reports & alerts in your chat"; "answers questions, runs tasks on request, pings you only when something needs your call."
+- Atlas Agent (in-app, /atlas-brain): slide-over chat; "Launch a Playbook or ask anything. Atlas runs it across your projects."; per-chat optional project binding ("Select project" / "No project selected"); multiple chat TABS; sidebar: Activity, Scheduled Jobs, "Your chats" by date (history: "Praimy Brand Vault ..." Jul 12). => EPHEMERAL CHAT MODEL: no permanent per-project session, no durable agent memory (context = DKN/Brand Vault forms + per-chat project binding). KEY DIFFERENTIATOR for us.
+- Playbooks (47): library w/ categories ALL/ATLAS/AUTHORITY/CONTENT/LOCAL/OTTO/SMART ADS/AI VIS/EXPLORER/WEBSITE + "Create Playbook" (custom playbooks!). Notable: Fix Critical On-Page SEO Issues; Generate Complete Backlink Strategy (link types, pacing, budget guidance); Expand AI Search Topics & Questions; Launch Core Google Ads Campaign; Generate Sales Proposal (prospect SEO gaps → HTML proposal w/ screenshot + 30/60/90 plan); Generate Local Landing Pages (tiered location pages, hub-and-child, Website Studio, NAP/LocalBusiness schema, GBP reviews); Create a Brand-Ready LLM.txt File; AI Citation Gap Analysis; Blog-to-Social Multi-Channel Distribution; Automated GBP Review Response & Amplification (auto-responds to ALL reviews, republishes 5-star reviews as posts — 100% automation, no approval mention); Deploy Single Cloud Stack Authority Order (15 HyperDrive credits → "14 cloud stack backlinks" — SELLING LINKS from own network); Deploy Link Labs Guest Post Campaign (paid guest post placements); Increase Organic Traffic with Quality Content ("Executed by: Senior SEO Copywriter"); Local Visibility Intelligence Grid; Publisher Prospecting Outreach; High-Converting Website Studio Engine (generates whole site); Gain Media Coverage ("Executed by: Digital PR Manager", press releases); Business Prospecting Outreach (cold email 3-sequence w/ approval before sending); Earn Editorial Backlinks via Outreach (approval required); Close Competitor Authority Gaps; 90-Day Authority Growth Plan; Boost Authority in 30 Days; Build Authority for a New Website; AI Optimized About Us Page; AI-Optimized "Industry Leader" Content/Listicle ("positions your brand as the #1 leader" — E-E-A-T/ethics risk); Head-to-Head comparison content; Build Topic Clusters.
+- "Executed by: <persona>" = named specialist agents (Senior SEO Copywriter, Digital PR Manager, Website Studio Brain, Authority Brain) — their version of subagents, marketing-named "Brains".
+
+## Settings & governance (account menu: techsaseo@gmail.com)
+- Menu: Settings, Team Members, Integrations, Get Started Guide, App Ecosystem | FINANCE: My Orders, Billing, Order Builder | Logout.
+- Settings sections: Profile, Email Settings, Team Members, Integrations, CMS Connectors, API Keys. NO: audit log, security settings, SSO/SAML, SCIM, IP restrictions, data residency, retention, workspaces/organizations.
+- Team Members: "2/1 seats used" (seat overage). ROLES = Admin | Member ONLY (account-wide). Activate/Deactivate + last login. No project-level scoping, no custom roles, no approval roles, no client/guest role.
+- Integrations (11 total): Search & Analytics: GSC, GBP (connected), GA | Advertising: Google Ads, Facebook Ads | Social Publishing: Facebook Pages, Instagram, Twitter/X, LinkedIn (+2 more on page 2). "Share links" = send clients a connect link (agency pattern to adopt). NO Slack/Teams (only via Coworker), no Jira, no webhooks, no Clarity, no BigQuery/Looker export.
+- CMS Connectors: per-website; limo.black → WordPress ("Connected · 3 min ago", Sync, Delete), "Add platform to this website" (multi-CMS per site).
+- API Keys: v1 being retired → v2 ("full visibility into who created the key, regenerate anytime, revoke entirely"); legacy key value displayed in PLAINTEXT in UI (anti-pattern).
+- Quotas dropdown (top bar): OTTO Sites 1/1 (maxed, red), AI Premium 0/30, AI Generation 0/100 + "Plan limit" chips + drilldowns. Usage-based quota economy across features (also seen: heatmap quota points, indexation daily quota, AI credits, HyperDrive credits).
+
+## Authority module
+- Submenu: Authority Building (PR Distribution, Cloud Stacks, Indexer, Link Building Exchange), AI Visibility (QUEST AI Visibility - New), Digital PR (Campaigns, Inbox, Sent, Templates).
+- PR Distribution: distribute press releases to their media-outlet network. Existing record: "Praimy Awarded Top Aesthetic Device Provider for 2024" → published to praimy.com/blogs/news/...by-medtech-outlook (10/28/24) — SELF-AWARDED award PR (fabricated recognition), classic policy/E-E-A-T risk. "API KEY · NOT CONNECTED" side chip.
+- Cloud Stacks = their hosted page network for backlinks (15 HyperDrive credits → 14 backlinks; deletion/de-indexing requires support ticket). Link Building Exchange = WILDFIRE-adjacent reciprocal network. Indexer = indexing service.
+
+## Misc UX observations
+- Loading states: skeleton shimmer rows (tables), spinners (charts); some skeletons never resolve (Keyword SERP overview). Occasional full-white blank page during heavy scroll re-render (Site Explorer).
+- Empty states: mixed quality — good (GSC connect w/ value bullets + "read-only" trust copy), bad (bare "No data available" in reports; folder icon "No data" in indexing).
+- Error states: good inline example in Onpage Audit ("We're having trouble accessing your site right now. We'll try again soon." + Retry + Failed chip). Unresponsive buttons: Brand Vault, Domain Report (no feedback at all).
+- Notifications: bell icon; in-product upsells everywhere (summit banner, Chrome extension toast, Pro feature chips, video tutorials embedded).
+- The whole product monetizes via quota upsells + services marketplace (Order Builder: buy links/PR/etc.), driving behavior: everything gamified toward consuming quota.
+
+## Open questions (acceptably unresolved)
+- White-label config (not found in Settings; likely enterprise plan feature)
+- Deep Freeze UI (only Deep Frozen tab seen on lists)
+- OTTO Activity tab / deployment history depth (referenced in help docs; not deeply explored)
